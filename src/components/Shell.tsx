@@ -1,9 +1,11 @@
-import { Link, Outlet } from '@tanstack/react-router'
+import { Link, Outlet, useMatch } from '@tanstack/react-router'
 import { HorizonMark } from './icons'
 import { Sky } from './Sky'
 import { ThemeToggle } from './ThemeToggle'
 
 export function Shell() {
+  const dream = useMatch({ from: '/dream', shouldThrow: false })
+
   return (
     <div className="site">
       <a className="skip-link" href="#main-content">Skip to content</a>
@@ -22,8 +24,8 @@ export function Shell() {
         </div>
       </header>
 
-      <main className="frame main-frame" id="main-content" tabIndex={-1}>
-        <Sky />
+      <main className={dream ? 'frame dream-frame' : 'frame main-frame'} id="main-content" tabIndex={-1}>
+        {!dream && <Sky />}
         <Outlet />
       </main>
 
