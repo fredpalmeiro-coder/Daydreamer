@@ -72,10 +72,18 @@ test('uses the dream target and shares savings in both directions', async () => 
   expect(screen.getByText('You could meet the target in 50 months.')).toBeTruthy()
   expect(screen.getByText('March 2030')).toBeTruthy()
   expect(screen.getByRole('img', { name: 'Balance against target' })).toBeTruthy()
+  expect(screen.getByRole('img', {
+    name: 'Balance against target',
+    description: /Starting values: balance \$30,000, target \$80,000\. Funding month 50: balance \$80,000, target \$80,000\. Final values at month 63: balance \$93,000, target \$80,000\./,
+  })).toBeTruthy()
 
   enter('Expected annual return (%)', '-10.5')
   enter('Monthly contribution', '0')
   expect(screen.getByText('Not reached within 50 years with these figures.')).toBeTruthy()
+  expect(screen.getByRole('img', {
+    name: 'Balance against target',
+    description: /The target is not reached in this projection\./,
+  })).toBeTruthy()
   enter('Savings', '80000')
   expect(screen.getByText('You could meet the target now.')).toBeTruthy()
 

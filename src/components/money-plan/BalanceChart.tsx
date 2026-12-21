@@ -8,6 +8,11 @@ const moneyTick = new Intl.NumberFormat('en-US', {
   notation: 'compact',
   maximumFractionDigits: 1,
 })
+const moneyAmount = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 })
+
+function describePoint(label: string, { balance, target }: ProjectionPoint) {
+  return `${label}: balance ${moneyAmount.format(balance)}, target ${moneyAmount.format(target)}.`
+}
 
 export function BalanceChart({ points, fundedMonth }: { points: ProjectionPoint[]; fundedMonth: number | null }) {
   const id = useId()
@@ -24,7 +29,9 @@ export function BalanceChart({ points, fundedMonth }: { points: ProjectionPoint[
     return () => observer.disconnect()
   }, [])
 
-  const endMonth = points.at(-1)?.month ?? 0
+  const start = points[0]
+  const end = points.at(-1)
+  const endMonth = end?.month ?? 0
   const topValue = Math.max(0, ...points.map(point => Math.max(point.balance, point.target)))
   const xStart = 61
   const xEnd = width - 18
@@ -37,6 +44,13 @@ export function BalanceChart({ points, fundedMonth }: { points: ProjectionPoint[
   const years = Array.from({ length: Math.floor(endMonth / 12 / yearStep) + 1 }, (_, index) => index * yearStep)
   const dollarTicks = topValue ? [0, .25, .5, .75, 1].map(ratio => ratio * topValue) : [0]
   const crossing = fundedMonth === null ? undefined : points[fundedMonth]
+  const description = [
+    'The solid line shows the projected savings balance. The dashed line shows the funding target after price rises.',
+    'The vertical axis is in US dollars and the horizontal axis is in years.',
+    start && describePoint('Starting values', start),
+    crossing ? describePoint(`Funding month ${crossing.month}`, crossing) : 'The target is not reached in this projection.',
+    end && describePoint(`Final values at month ${end.month}`, end),
+  ].filter(Boolean).join(' ')
 
   return (
     <figure className="plan-chart">
@@ -55,10 +69,7 @@ export function BalanceChart({ points, fundedMonth }: { points: ProjectionPoint[
         aria-describedby={`${id}-description`}
       >
         <title id={`${id}-title`}>Balance against target</title>
-        <desc id={`${id}-description`}>
-          The solid line shows the projected savings balance. The dashed line shows the funding target after price rises.
-          The vertical axis is in US dollars and the horizontal axis is in years.
-        </desc>
+        <desc id={`${id}-description`}>{description}</desc>
         {dollarTicks.map(amount => (
           <g key={amount}>
             <line className="plan-grid-line" x1={xStart} x2={xEnd} y1={y(amount)} y2={y(amount)} />
