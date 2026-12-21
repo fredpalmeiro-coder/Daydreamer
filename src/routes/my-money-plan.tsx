@@ -3,34 +3,18 @@ import { useState } from 'react'
 import { FigureField } from '../components/FigureField'
 import { Arrow, HorizonMark } from '../components/icons'
 import { BalanceChart } from '../components/money-plan/BalanceChart'
-import { fundingMonth, MAX_PROJECTION_MONTHS, projectBalances } from '../lib/arithmetic'
-import { getDreamFunding } from '../lib/dream-funding'
+import { BusinessFields } from '../components/dream/BusinessFields'
+import { MixFields } from '../components/money-plan/MixFields'
+import { calendarMonth, ScenarioResults } from '../components/money-plan/ScenarioResults'
+import { sampleLabel } from '../data/sample'
+import { fundingUsesSample, getDreamFunding } from '../lib/dream-funding'
+import { formatMoney } from '../lib/format-money'
+import { getMoneyScenarios } from '../lib/money-scenarios'
 import type { PlanState } from '../lib/plan-state'
 import { usePlan } from '../lib/plan-store'
 import '../components/money-plan/money-plan.css'
 
-const calendar = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' })
-
-function project(plan: PlanState, target: number | undefined) {
-  const { savings, monthlyContribution, annualReturnPct, annualInflationPct } = plan
-  if (target === undefined || savings === undefined || monthlyContribution === undefined ||
-    annualReturnPct === undefined || annualInflationPct === undefined) return
-
-  const inputs = {
-    savings,
-    monthlyContribution,
-    annualReturn: annualReturnPct / 100,
-    annualInflation: annualInflationPct / 100,
-    target,
-  }
-  const month = fundingMonth(inputs)
-  const duration = month === null ? MAX_PROJECTION_MONTHS : Math.min(MAX_PROJECTION_MONTHS, Math.max(12, Math.ceil(month * 1.25)))
-  return { month, points: projectBalances(inputs, duration) }
-}
-
-function FundingDate({ month, today }: { month: number | null; today: Date }) {
-  const date = month === null ? undefined : new Date(today.getFullYear(), today.getMonth() + month, 1)
-
+function FundingDate({ month, today, sample }: { month: number | null; today: Date; sample: boolean }) {
   return (
     <div className="plan-date">
       <span className="plan-date-icon"><HorizonMark /></span>
@@ -40,8 +24,8 @@ function FundingDate({ month, today }: { month: number | null; today: Date }) {
           {month === null ? 'Not reached within 50 years with these figures.' :
             month === 0 ? 'You could meet the target now.' : `You could meet the target in ${month} ${month === 1 ? 'month' : 'months'}.`}
         </p>
-        {date && <p className="plan-muted">{calendar.format(date)}</p>}
-        <p className="figure-source">Your figures</p>
+        {month !== null && <p className="plan-muted">{calendarMonth(today, month)}</p>}
+        <p className="figure-source">{sample ? sampleLabel : 'Your figures'}</p>
       </div>
     </div>
   )
@@ -51,7 +35,7 @@ export function MyMoneyPlan() {
   const { plan, setPlan } = usePlan()
   const [today] = useState(() => new Date())
   const dream = getDreamFunding(plan)
-  const projection = project(plan, dream?.needed)
+  const projection = dream && getMoneyScenarios(plan, dream)
 
   function update(change: Partial<PlanState>) {
     setPlan(previous => ({ ...previous, ...change }))
@@ -69,14 +53,23 @@ export function MyMoneyPlan() {
           <div>
             <h2 id="plan-figures">Your figures</h2>
             <p className="plan-muted">Change your figures to explore a different scenario.</p>
+            {dream && <p className="plan-target-summary">Your target in today’s money is <strong>{formatMoney(dream.needed)}</strong> for {dream.months} months and any opening costs.
+              {fundingUsesSample(plan) && <span className="figure-source block">{sampleLabel}</span>}
+            </p>}
           </div>
           <FigureField label="Savings" value={plan.savings} onChange={savings => update({ savings })} />
           <FigureField label="Monthly contribution" value={plan.monthlyContribution}
             onChange={monthlyContribution => update({ monthlyContribution })} />
-          <FigureField label="Expected annual return (%)" kind="return-pct" value={plan.annualReturnPct}
-            onChange={annualReturnPct => update({ annualReturnPct })} />
           <FigureField label="Expected annual price rises (%)" kind="inflation-pct" value={plan.annualInflationPct}
             onChange={annualInflationPct => update({ annualInflationPct })} />
+          <section className="plan-subsection" aria-labelledby="income-after-going">
+            <h3 id="income-after-going">What comes in after you go</h3>
+            <FigureField label="Other monthly income after you go" value={plan.otherIncome} required={false}
+              onChange={otherIncome => update({ otherIncome })} />
+            <p className="plan-muted">Other income lowers the target. Leave it blank if you aren’t counting any. The target does not count future owner pay.</p>
+            {plan.path === 'business' && <BusinessFields plan={plan} onChange={update} includeOpeningCost={false} />}
+          </section>
+          {dream && <MixFields plan={plan} onChange={update} />}
         </section>
         <section className="plan-panel plan-scenario" aria-labelledby="plan-scenario">
           <h2 id="plan-scenario">Your funding scenario</h2>
@@ -88,8 +81,12 @@ export function MyMoneyPlan() {
             </div>
           ) : projection ? (
             <>
-              <FundingDate month={projection.month} today={today} />
-              <BalanceChart points={projection.points} fundedMonth={projection.month} />
+              <FundingDate month={projection.month} today={today} sample={projection.sample} />
+              <BalanceChart points={projection.points} fundedMonth={projection.month} afterFall={projection.afterFall}
+                allSavings={projection.allSavings} sample={projection.sample}
+                sampleFall={plan.marketFallPct === undefined || projection.sample}
+                sampleSavings={plan.returnEdits?.savings === undefined || fundingUsesSample(plan)} />
+              <ScenarioResults projection={projection} today={today} business={plan.path === 'business'} sampleFall={plan.marketFallPct === undefined} />
             </>
           ) : (
             <div className="plan-empty">

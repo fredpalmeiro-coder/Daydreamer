@@ -3,6 +3,9 @@ import { Arrow } from '../icons'
 import { companions, concerns, paths, timings } from '../../lib/dream-options'
 import type { PlanState } from '../../lib/plan-state'
 import { FigureField } from '../FigureField'
+import { BusinessFields } from './BusinessFields'
+import { PlacePicker, PlaceScenarios } from './PlaceScenarios'
+import { getLivingCost } from '../../lib/dream-funding'
 
 const questions = {
   path: 'What would you do with your days?',
@@ -31,7 +34,7 @@ export function questionError(question: Question, plan: PlanState): string | und
   }
   if (question === 'location' && plan.location !== 'stay') {
     if (!plan.placeName?.trim()) return 'Enter the name of the place you have in mind.'
-    if (plan.placeMonthlyCost === undefined) return 'Enter what you think it could cost per month.'
+    if (getLivingCost(plan) === undefined) return 'Enter what you think it could cost per month.'
   }
   if (question === 'companion' && !plan.companion) return 'Choose who’s coming with you.'
   if (question === 'timing' && !plan.timing) return 'Choose a timing, or pick “no date yet.”'
@@ -103,9 +106,7 @@ export function DreamQuestion({
       {question === 'path' && <Choices options={paths} selected={plan.path} onChoose={path => onAdvance({ path })} />}
       {question === 'business' && (
         <div className="dream-fields">
-          <FigureField label="Months before it pays you" value={plan.businessMonths} kind="business-months"
-            onChange={businessMonths => onChange({ businessMonths })} />
-          <FigureField label="Opening cost" value={plan.openingCost} onChange={openingCost => onChange({ openingCost })} />
+          <BusinessFields plan={plan} onChange={onChange} choosePreset />
         </div>
       )}
       {question === 'location' && (
@@ -116,15 +117,15 @@ export function DreamQuestion({
           </div>
           {plan.location === 'elsewhere' && (
             <div className="dream-fields">
-              <div className="figure-field">
+              <PlacePicker plan={plan} onChange={onChange} />
+              {!plan.samplePlace && <div className="figure-field">
                 <label htmlFor="dream-place">Place name</label>
                 <div className="figure-input">
                   <input id="dream-place" value={plan.placeName ?? ''} required
                     onChange={event => onChange({ placeName: event.currentTarget.value })} />
                 </div>
-              </div>
-              <FigureField label="What could it cost per month?" value={plan.placeMonthlyCost}
-                onChange={placeMonthlyCost => onChange({ placeMonthlyCost })} />
+              </div>}
+              <PlaceScenarios plan={plan} onChange={onChange} />
             </div>
           )}
         </>

@@ -58,6 +58,7 @@ type FundingProjection = {
   annualReturn: number
   annualInflation: number
   target: number
+  monthlyRate?: number
 }
 
 export const MAX_PROJECTION_MONTHS = 600
@@ -70,14 +71,14 @@ function* projection({
   annualReturn,
   annualInflation,
   target,
-}: FundingProjection, months: number): Generator<ProjectionPoint> {
-  const growthFactor = (1 + annualReturn) ** (1 / 12)
-  const inflationFactor = (1 + annualInflation) ** (1 / 12)
+  monthlyRate = monthlyRateFor(annualReturn),
+}: FundingProjection, months: number, shock?: { month: number; loss: number }): Generator<ProjectionPoint> {
+  const growthFactor = 1 + monthlyRate
+  const inflationFactor = 1 + monthlyRateFor(annualInflation)
   let balance = savings
-
-  yield { month: 0, balance, target }
-  for (let month = 1; month <= months; month++) {
-    balance = balance * growthFactor + monthlyContribution
+  for (let month = 0; month <= months; month++) {
+    if (month > 0) balance = balance * growthFactor + monthlyContribution
+    if (shock?.month === month) balance = toCents(balance * (1 - shock.loss)) / 100
     yield { month, balance, target: target * inflationFactor ** month }
   }
 }
@@ -87,8 +88,87 @@ export function projectBalances(inputs: FundingProjection, months: number): Proj
 }
 
 export function fundingMonth(inputs: FundingProjection): number | null {
-  for (const { month, balance, target } of projection(inputs, MAX_PROJECTION_MONTHS)) {
+  return firstFundingMonth(projection(inputs, MAX_PROJECTION_MONTHS))
+}
+
+function firstFundingMonth(points: Iterable<ProjectionPoint>): number | null {
+  for (const { month, balance, target } of points) {
     if (toCents(balance) >= toCents(target)) return month
   }
   return null
+}
+
+export function monthlyRateFor(annualRate: number) {
+  return (1 + annualRate) ** (1 / 12) - 1
+}
+
+export type Assets = { savings: number; bonds: number; index: number }
+
+export function normalizeMix(weights: Assets): Assets {
+  const total = weights.savings + weights.bonds + weights.index
+  return total ? { savings: weights.savings / total, bonds: weights.bonds / total, index: weights.index / total } : weights
+}
+
+export function blendedMonthlyRate(weights: Assets, annualRates: Assets) {
+  const mix = normalizeMix(weights)
+  return mix.savings * monthlyRateFor(annualRates.savings)
+    + mix.bonds * monthlyRateFor(annualRates.bonds)
+    + mix.index * monthlyRateFor(annualRates.index)
+}
+
+export function projectAfterFall(inputs: FundingProjection, normalMonth: number | null, indexShare: number, fall: number, months = MAX_PROJECTION_MONTHS) {
+  const shock = normalMonth === null ? undefined : { month: normalMonth, loss: indexShare * fall }
+  return [...projection(inputs, months, shock)]
+}
+
+export function fundingMonthAfterFall(inputs: FundingProjection, normalMonth: number | null, indexShare: number, fall: number) {
+  return firstFundingMonth(projectAfterFall(inputs, normalMonth, indexShare, fall))
+}
+
+export function householdCost(lines: number[], adults: number, children: number) {
+  return Math.round(lines.reduce((total, amount) => total + toCents(amount), 0) * (1 + 0.5 * Math.max(0, adults - 1) + 0.35 * children)) / 100
+}
+
+export function middlePay(low: number, high: number) {
+  return Math.round((toCents(low) + toCents(high)) / 2) / 100
+}
+
+export function projectAfterGoing({
+  balance, openingCost, spending, otherIncome, ownerPay = 0, payMonths = 1, monthlyRate, annualInflation, waitingMonths,
+}: {
+  balance: number
+  openingCost: number
+  spending: number
+  otherIncome: number
+  ownerPay?: number
+  payMonths?: number
+  monthlyRate: number
+  annualInflation: number
+  waitingMonths: number
+}) {
+  const inflationFactor = 1 + monthlyRateFor(annualInflation)
+  const available = toCents(balance) - toCents(openingCost * inflationFactor ** waitingMonths)
+  let remaining = Math.max(0, available)
+  let runsOut: number | null = available < 0 ? 0 : null
+  let incomeCovers: number | null = null
+  let lowest = remaining
+  let lowestMonth = 0
+
+  for (let month = 1; month <= MAX_PROJECTION_MONTHS; month++) {
+    const prices = inflationFactor ** (waitingMonths + month)
+    const income = toCents((otherIncome + ownerPay * Math.min(month / payMonths, 1)) * prices)
+    const bills = toCents(spending * prices)
+    if (incomeCovers === null && income >= bills) incomeCovers = month
+    if (runsOut !== null) continue
+    remaining = Math.round(remaining * (1 + monthlyRate)) + income - bills
+    if (remaining <= 0 && income < bills) {
+      runsOut = month
+      remaining = 0
+    }
+    if (remaining < lowest) {
+      lowest = remaining
+      lowestMonth = month
+    }
+  }
+  return { runsOut, incomeCovers, lowestBalance: lowest / 100, lowestMonth }
 }

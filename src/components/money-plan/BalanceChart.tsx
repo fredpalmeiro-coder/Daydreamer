@@ -14,7 +14,10 @@ function describePoint(label: string, { balance, target }: ProjectionPoint) {
   return `${label}: balance ${moneyAmount.format(balance)}, target ${moneyAmount.format(target)}.`
 }
 
-export function BalanceChart({ points, fundedMonth }: { points: ProjectionPoint[]; fundedMonth: number | null }) {
+export function BalanceChart({ points, fundedMonth, afterFall, allSavings, sample, sampleFall, sampleSavings }: {
+  points: ProjectionPoint[]; fundedMonth: number | null; afterFall?: ProjectionPoint[]; allSavings?: ProjectionPoint[]
+  sample: boolean; sampleFall: boolean; sampleSavings: boolean
+}) {
   const id = useId()
   const ref = useRef<SVGSVGElement>(null)
   const [width, setWidth] = useState(600)
@@ -32,24 +35,29 @@ export function BalanceChart({ points, fundedMonth }: { points: ProjectionPoint[
   const start = points[0]
   const end = points.at(-1)
   const endMonth = end?.month ?? 0
-  const topValue = Math.max(0, ...points.map(point => Math.max(point.balance, point.target)))
+  const topValue = Math.max(0, ...[...points, ...afterFall ?? [], ...allSavings ?? []].map(point => Math.max(point.balance, point.target)))
   const xStart = 61
   const xEnd = width - 18
   const yStart = 18
   const yEnd = height - 50
   const x = (month: number) => xStart + month / Math.max(endMonth, 1) * (xEnd - xStart)
   const y = (amount: number) => yEnd - amount / (topValue || 1) * (yEnd - yStart)
-  const line = (series: 'balance' | 'target') => points.map(point => `${x(point.month)},${y(point[series])}`).join(' ')
+  const line = (series: 'balance' | 'target', data = points) => data.map(point => `${x(point.month)},${y(point[series])}`).join(' ')
   const yearStep = Math.max(1, Math.ceil(endMonth / 12 / (width < 400 ? 3 : 5)))
   const years = Array.from({ length: Math.floor(endMonth / 12 / yearStep) + 1 }, (_, index) => index * yearStep)
   const dollarTicks = topValue ? [0, .25, .5, .75, 1].map(ratio => ratio * topValue) : [0]
   const crossing = fundedMonth === null ? undefined : points[fundedMonth]
+  const fallEnd = afterFall?.at(-1)
+  const savingsEnd = allSavings?.at(-1)
   const description = [
     'The solid line shows the projected savings balance. The dashed line shows the funding target after price rises.',
     'The vertical axis is in US dollars and the horizontal axis is in years.',
     start && describePoint('Starting values', start),
     crossing ? describePoint(`Funding month ${crossing.month}`, crossing) : 'The target is not reached in this projection.',
     end && describePoint(`Final values at month ${end.month}`, end),
+    sample && 'Typical projection: Sample, not checked.',
+    fallEnd && `Final balance after a fall: ${moneyAmount.format(fallEnd.balance)}.${sampleFall ? ' Sample, not checked.' : ''}`,
+    savingsEnd && `Final balance all in savings: ${moneyAmount.format(savingsEnd.balance)}.${sampleSavings ? ' Sample, not checked.' : ''}`,
   ].filter(Boolean).join(' ')
 
   return (
@@ -57,8 +65,10 @@ export function BalanceChart({ points, fundedMonth }: { points: ProjectionPoint[
       <figcaption>
         <h3>Balance against target</h3>
         <ul className="plan-legend">
-          <li><span aria-hidden="true" />Balance</li>
-          <li><span aria-hidden="true" />Target</li>
+          <li><i aria-hidden="true" />Your mix, typical{sample && ' (Sample, not checked)'}</li>
+          {afterFall && <li className="legend-fall"><i aria-hidden="true" />Your mix, after a fall{sampleFall && ' (Sample, not checked)'}</li>}
+          {allSavings && <li className="legend-savings"><i aria-hidden="true" />All in savings{sampleSavings && ' (Sample, not checked)'}</li>}
+          <li className="legend-target"><i aria-hidden="true" />What you need</li>
         </ul>
       </figcaption>
       <svg
@@ -84,7 +94,9 @@ export function BalanceChart({ points, fundedMonth }: { points: ProjectionPoint[
           <line className="plan-crossing" x1={x(crossing.month)} x2={x(crossing.month)} y1={y(crossing.balance)} y2={yEnd} />
         )}
         <polyline className="plan-target" points={line('target')} />
+        {allSavings && <polyline className="plan-balance plan-savings-line" points={line('balance', allSavings)} />}
         <polyline className="plan-balance" points={line('balance')} />
+        {afterFall && <polyline className="plan-balance plan-fall-line" points={line('balance', afterFall)} />}
         {crossing && <circle className="plan-crossing-dot" cx={x(crossing.month)} cy={y(crossing.balance)} r={4} />}
       </svg>
     </figure>

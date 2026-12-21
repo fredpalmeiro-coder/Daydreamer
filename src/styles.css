@@ -1,5 +1,52 @@
 @import "tailwindcss";
 
+.scenario-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+
+.scenario-pills button {
+  padding: .35rem .7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: .86rem;
+  font-weight: 700;
+}
+
+.scenario-pills button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-active);
+  color: var(--color-accent);
+}
+
+.scenario-select {
+  display: grid;
+  gap: .3rem;
+  font-size: .86rem;
+  font-weight: 750;
+}
+
+.scenario-select select {
+  width: 100%;
+  padding: .55rem;
+  border: 1px solid var(--color-border);
+  border-radius: .5rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.scenario-options, .scenario-options details[open] {
+  display: grid;
+  gap: .65rem;
+}
+
+.scenario-options summary, .plan-subsection summary {
+  color: var(--color-accent);
+  cursor: pointer;
+  font-size: .88rem;
+  font-weight: 750;
+}
 @theme static {
   --font-sans: "Manrope Variable", system-ui, sans-serif;
   --font-display: "Fraunces Variable", Georgia, serif;
