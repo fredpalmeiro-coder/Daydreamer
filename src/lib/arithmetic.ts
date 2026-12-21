@@ -65,7 +65,7 @@ export function fundingMonth({
   annualInflation,
   target,
 }: FundingProjection): number | null {
-  if (savings >= target) return 0
+  if (toCents(savings) >= toCents(target)) return 0
 
   const growthFactor = (1 + annualReturn) ** (1 / 12)
   const inflationFactor = (1 + annualInflation) ** (1 / 12)
@@ -73,7 +73,7 @@ export function fundingMonth({
 
   for (let month = 1; month <= 600; month++) {
     balance = balance * growthFactor + monthlyContribution
-    if (balance >= target * inflationFactor ** month) return month
+    if (toCents(balance) >= toCents(target * inflationFactor ** month)) return month
   }
 
   return null

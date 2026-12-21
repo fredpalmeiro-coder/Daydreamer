@@ -101,6 +101,10 @@ describe('funding month', () => {
     expect(fundingMonth({ savings: 10_000, monthlyContribution: 1_000, target: 29_000, ...noGrowth })).toBe(19)
   })
 
+  test('ten decimal deposits reach an exact dollar target in month 10', () => {
+    expect(fundingMonth({ savings: 0, monthlyContribution: 200.10, target: 2_001, ...noGrowth })).toBe(10)
+  })
+
   test('H. Savings already reach the target in month 0', () => {
     expect(fundingMonth({ savings: 30_000, monthlyContribution: 0, target: 29_000, ...noGrowth })).toBe(0)
   })
