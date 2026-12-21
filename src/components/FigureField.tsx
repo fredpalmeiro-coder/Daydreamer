@@ -24,12 +24,14 @@ export function FigureField({
   onChange,
   kind = 'money',
   required = true,
+  source = 'Your figures',
 }: {
   label: string
   value: number | undefined
   onChange: (value: number | undefined) => void
   kind?: FigureKind
   required?: boolean
+  source?: string
 }) {
   const id = useId()
   const [invalid, setInvalid] = useState(false)
@@ -62,7 +64,7 @@ export function FigureField({
         />
         {percent && <span aria-hidden="true">%</span>}
       </div>
-      <p id={`${id}-source`} className="figure-source">Your figures</p>
+      <p id={`${id}-source`} className="figure-source">{source}</p>
       {invalid && <p id={`${id}-error`} className="figure-error">{error}</p>}
     </div>
   )
