@@ -79,6 +79,15 @@ test('does not change the rounding bucket with a decimal dollar amount', () => {
   expect(monthlyAmountForDate(100.01, 0, 10)).toBe(20)
 })
 
+test('funds the full break when savings exactly cover its decimal costs', () => {
+  const savings = 27_001.80
+  const monthlyShortfall = shortfall(3_000.30, 0.10)
+  const needed = fundingNeeded(0, monthlyShortfall, 9)
+
+  expect({ monthlyShortfall, needed, months: monthsFunded(savings, 0, monthlyShortfall, 9), monthly: monthlyAmountForDate(needed, savings, 12) })
+    .toEqual({ monthlyShortfall: 3_000.20, needed: 27_001.80, months: 9, monthly: 0 })
+})
+
 test('returns no monthly amount for a past or current date unless already funded', () => {
   expect(monthlyAmountForDate(100, 25, 0)).toBeNull()
   expect(monthlyAmountForDate(100, 25, -1)).toBeNull()

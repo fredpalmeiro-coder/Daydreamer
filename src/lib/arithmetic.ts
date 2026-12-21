@@ -14,40 +14,40 @@ export function monthsToFund(path: FundingPath, businessMonths?: number): number
   }
 }
 
+function toCents(amount: number): number {
+  return Math.round(amount * 100)
+}
+
 export function shortfall(monthlyCost: number, otherMonthlyIncome: number): number {
-  return Math.max(0, monthlyCost - otherMonthlyIncome)
+  return Math.max(0, toCents(monthlyCost) - toCents(otherMonthlyIncome)) / 100
 }
 
 export function fundingNeeded(oneOffCosts: number, monthlyShortfall: number, months: number): number {
-  return oneOffCosts + monthlyShortfall * months
+  return (toCents(oneOffCosts) + toCents(monthlyShortfall) * months) / 100
 }
 
 export function shareFunded(savings: number, needed: number): number {
-  if (needed === 0) return 100
+  const neededCents = toCents(needed)
+  if (neededCents === 0) return 100
 
-  const share = (savings / needed) * 100
-  return Math.min(100, Math.round(share + Number.EPSILON * Math.abs(share)))
-}
-
-function subtractionRoundoff(a: number, b: number): number {
-  return Number.EPSILON * Math.max(Math.abs(a), Math.abs(b))
+  const savingsCents = toCents(savings)
+  return Math.min(100, Math.floor((200 * savingsCents + neededCents) / (2 * neededCents)))
 }
 
 export function monthsFunded(savings: number, oneOffCosts: number, monthlyShortfall: number, months: number): number {
-  if (monthlyShortfall === 0) return months
+  const shortfallCents = toCents(monthlyShortfall)
+  if (shortfallCents === 0) return months
 
-  const remaining = savings - oneOffCosts
-  const roundoff = subtractionRoundoff(savings, oneOffCosts)
-  return Math.max(0, Math.floor((remaining + roundoff) / monthlyShortfall))
+  const remainingCents = toCents(savings) - toCents(oneOffCosts)
+  return Math.max(0, Math.floor(remainingCents / shortfallCents))
 }
 
 export function monthlyAmountForDate(needed: number, savings: number, monthsUntil: number): number | null {
-  if (savings >= needed) return 0
+  const gapCents = toCents(needed) - toCents(savings)
+  if (gapCents <= 0) return 0
   if (monthsUntil <= 0) return null
 
-  const gap = needed - savings
-  const roundoff = subtractionRoundoff(needed, savings)
-  return Math.max(1, Math.ceil((gap - roundoff) / (monthsUntil * 10))) * 10
+  return Math.ceil(gapCents / (monthsUntil * 1_000)) * 10
 }
 
 type FundingProjection = {
