@@ -106,6 +106,7 @@ export function DreamReveal({
       )}
       <div className="dream-actions">
         <button type="button" className="dream-back" onClick={onBack}>Back</button>
+        <Link className="dream-back" to="/your-journey">See your journey</Link>
         <Link className="button-primary" to="/my-money-plan">Plan the money</Link>
       </div>
     </div>

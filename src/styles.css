@@ -380,8 +380,9 @@
   .site-nav {
     grid-area: 2 / 1 / 3 / -1;
     justify-content: space-between;
+    flex-wrap: wrap;
   }
-  .site-nav a { padding: .75rem .55rem; font-size: .8rem; }
+  .site-nav a { padding: .75rem .4rem; font-size: .8rem; }
   .theme-toggle { grid-area: 1 / 2; }
   .main-frame {
     grid-template-columns: minmax(0, 1fr);
