@@ -19,3 +19,18 @@ test('labels preset weights and annual returns independently', () => {
     { label: 'Index funds annual return', text: 'Not entered', source: undefined },
   ]))
 })
+
+test('reports entered custom weights without projecting until the mix is complete', () => {
+  const plan = { ...basePlan, mix: 'custom', customMix: { savings: 25, bonds: 0 } } satisfies PlanState
+  const partial = makeJourneyReport(plan, today)
+  expect(partial?.chart).toBeUndefined()
+  expect(partial?.sections.method).toEqual(expect.arrayContaining([
+    { label: 'Savings account mix', text: '25%', source: 'Your figures' },
+    { label: 'Bonds mix', text: '0%', source: 'Your figures' },
+    { label: 'Index funds mix', text: 'Not entered', source: undefined },
+  ]))
+
+  const complete = makeJourneyReport({ ...plan, customMix: { ...plan.customMix, index: 25 } }, today)
+  expect(complete?.chart).toBeDefined()
+  expect(complete?.sections.method).toContainEqual({ label: 'Savings account mix', text: '50%', source: 'Your figures' })
+})

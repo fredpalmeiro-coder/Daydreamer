@@ -122,10 +122,11 @@ export function makeJourneyReport(plan: PlanState, today: Date): JourneyReport |
       source: plan.annualReturnPct === undefined ? undefined : 'Your figures' }] :
       plan.mix === 'No investment' ? [{ label: 'Expected return', text: 'No growth on cash in this scenario.' }] :
         assetKeys.flatMap(asset => {
+          const enteredWeight = plan.customMix?.[asset]
           const annualReturn = getAssetReturn(plan, asset)
           return [
-            { label: `${assets[asset]} mix`, text: mix ? percent.format(mix[asset]) : 'Mix not entered',
-              source: mix ? provenance(plan.mix !== 'custom') : undefined },
+            { label: `${assets[asset]} mix`, text: mix ? percent.format(mix[asset]) : enteredPercent(enteredWeight),
+              source: mix || enteredWeight !== undefined ? provenance(plan.mix !== 'custom') : undefined },
             { label: `${assets[asset]} annual return`, text: enteredPercent(annualReturn),
               source: annualReturn === undefined ? undefined : provenance(plan.returnEdits?.[asset] === undefined) },
           ]
