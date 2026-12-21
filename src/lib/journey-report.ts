@@ -121,11 +121,15 @@ export function makeJourneyReport(plan: PlanState, today: Date): JourneyReport |
     ...(plan.mix === undefined ? [{ label: 'Expected annual return', text: enteredPercent(plan.annualReturnPct),
       source: plan.annualReturnPct === undefined ? undefined : 'Your figures' }] :
       plan.mix === 'No investment' ? [{ label: 'Expected return', text: 'No growth on cash in this scenario.' }] :
-        assetKeys.map(asset => ({
-          label: assets[asset],
-          text: `${mix ? percent.format(mix[asset]) : 'Mix not entered'} · ${enteredPercent(getAssetReturn(plan, asset))} annual return`,
-          source: provenance(plan.returnEdits?.[asset] === undefined || plan.mix !== 'custom'),
-        }))),
+        assetKeys.flatMap(asset => {
+          const annualReturn = getAssetReturn(plan, asset)
+          return [
+            { label: `${assets[asset]} mix`, text: mix ? percent.format(mix[asset]) : 'Mix not entered',
+              source: mix ? provenance(plan.mix !== 'custom') : undefined },
+            { label: `${assets[asset]} annual return`, text: enteredPercent(annualReturn),
+              source: annualReturn === undefined ? undefined : provenance(plan.returnEdits?.[asset] === undefined) },
+          ]
+        })),
     ...(plan.mix === undefined ? [] : [{ label: 'Index-fund fall', text: enteredPercent(fall),
       source: fall === undefined ? undefined : provenance(plan.marketFallPct === undefined) }]),
     { label: 'Monthly shortfall', text: 'Take other monthly income away from living costs, with a floor of zero. The target does not count future owner pay.' },
