@@ -1,7 +1,7 @@
-export function Sky() {
+export function Sky({ crop = 'bottom' }: { crop?: 'center' | 'bottom' }) {
   return (
     <div className="sky" aria-hidden="true">
-      <svg className="sky-landscape" viewBox="0 0 600 450" preserveAspectRatio="xMidYMax slice">
+      <svg className="sky-landscape" viewBox="0 0 600 450" preserveAspectRatio={crop === 'center' ? 'xMidYMid slice' : 'xMidYMax slice'}>
         <path className="sky-line" d="M68 128h86m-62 9h35m319-36h81m-58 9h35M122 196h50m258-38h88m-69 9h46" />
         <circle className="sky-halo" cx="312" cy="207" r="112" />
         <circle className="sky-halo" cx="312" cy="207" r="99" />
