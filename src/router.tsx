@@ -5,6 +5,7 @@ import { PlanProvider } from './lib/plan-store'
 import { Dream } from './routes/dream'
 import { Home } from './routes/home'
 import { MyMoneyPlan } from './routes/my-money-plan'
+import { YourJourney } from './routes/your-journey'
 
 function Root() {
   return (
@@ -34,7 +35,13 @@ const moneyRoute = createRoute({
   component: MyMoneyPlan,
 })
 
-const routeTree = rootRoute.addChildren([homeRoute, dreamRoute, moneyRoute])
+const journeyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/your-journey',
+  component: YourJourney,
+})
+
+const routeTree = rootRoute.addChildren([homeRoute, dreamRoute, moneyRoute, journeyRoute])
 
 export function createAppRouter(history?: RouterHistory) {
   return createRouter({ routeTree, history })

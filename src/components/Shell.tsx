@@ -6,6 +6,7 @@ import { ThemeToggle } from './ThemeToggle'
 export function Shell() {
   const dream = useMatch({ from: '/dream', shouldThrow: false })
   const moneyPlan = useMatch({ from: '/my-money-plan', shouldThrow: false })
+  const journey = useMatch({ from: '/your-journey', shouldThrow: false })
 
   return (
     <div className="site">
@@ -20,13 +21,14 @@ export function Shell() {
             <Link to="/" activeOptions={{ exact: true }}>Home</Link>
             <Link to="/dream">Tell us the dream</Link>
             <Link to="/my-money-plan">Plan the money</Link>
+            <Link to="/your-journey">Your journey</Link>
           </nav>
           <ThemeToggle />
         </div>
       </header>
 
-      <main className={dream ? 'frame dream-frame' : moneyPlan ? 'frame plan-frame' : 'frame main-frame'} id="main-content" tabIndex={-1}>
-        {!dream && !moneyPlan && <Sky />}
+      <main className={dream ? 'frame dream-frame' : moneyPlan || journey ? 'frame plan-frame' : 'frame main-frame'} id="main-content" tabIndex={-1}>
+        {!dream && !moneyPlan && !journey && <Sky />}
         <Outlet />
       </main>
 

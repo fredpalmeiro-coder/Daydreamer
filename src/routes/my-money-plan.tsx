@@ -87,6 +87,7 @@ export function MyMoneyPlan() {
                 sampleFall={plan.marketFallPct === undefined || projection.sample}
                 sampleSavings={plan.returnEdits?.savings === undefined || fundingUsesSample(plan)} />
               <ScenarioResults projection={projection} today={today} business={plan.path === 'business'} sampleFall={plan.marketFallPct === undefined} />
+              <Link className="button-primary plan-journey-link" to="/your-journey">Start this journey <Arrow /></Link>
             </>
           ) : (
             <div className="plan-empty">
