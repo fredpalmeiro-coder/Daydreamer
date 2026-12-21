@@ -60,23 +60,35 @@ type FundingProjection = {
   target: number
 }
 
-export function fundingMonth({
+export const MAX_PROJECTION_MONTHS = 600
+
+export type ProjectionPoint = { month: number; balance: number; target: number }
+
+function* projection({
   savings,
   monthlyContribution,
   annualReturn,
   annualInflation,
   target,
-}: FundingProjection): number | null {
-  if (toCents(savings) >= toCents(target)) return 0
-
+}: FundingProjection, months: number): Generator<ProjectionPoint> {
   const growthFactor = (1 + annualReturn) ** (1 / 12)
   const inflationFactor = (1 + annualInflation) ** (1 / 12)
   let balance = savings
 
-  for (let month = 1; month <= 600; month++) {
+  yield { month: 0, balance, target }
+  for (let month = 1; month <= months; month++) {
     balance = balance * growthFactor + monthlyContribution
-    if (toCents(balance) >= toCents(target * inflationFactor ** month)) return month
+    yield { month, balance, target: target * inflationFactor ** month }
   }
+}
 
+export function projectBalances(inputs: FundingProjection, months: number): ProjectionPoint[] {
+  return [...projection(inputs, months)]
+}
+
+export function fundingMonth(inputs: FundingProjection): number | null {
+  for (const { month, balance, target } of projection(inputs, MAX_PROJECTION_MONTHS)) {
+    if (toCents(balance) >= toCents(target)) return month
+  }
   return null
 }

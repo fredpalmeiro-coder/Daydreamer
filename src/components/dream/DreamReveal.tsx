@@ -1,8 +1,9 @@
 import type { Ref } from 'react'
-import { fundingNeeded, monthlyAmountForDate, monthsFunded, monthsToFund, shareFunded, shortfall } from '../../lib/arithmetic'
+import { monthlyAmountForDate, monthsFunded, shareFunded } from '../../lib/arithmetic'
+import { getDreamFunding } from '../../lib/dream-funding'
 import { concerns } from '../../lib/dream-options'
 import type { PlanState } from '../../lib/plan-state'
-import { FigureField } from './FigureField'
+import { FigureField } from '../FigureField'
 
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 const dollarsAndCents = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
@@ -12,15 +13,10 @@ function formatMoney(value: number) {
 }
 
 function scenario(plan: PlanState) {
-  const { path, savings, businessMonths, openingCost, monthsUntil } = plan
-  const monthlyCost = plan.location === 'elsewhere' ? plan.placeMonthlyCost : plan.monthlySpending
-  if (!path || savings === undefined || monthlyCost === undefined) return
-  if (path === 'business' && (businessMonths === undefined || openingCost === undefined)) return
-
-  const months = monthsToFund(path, businessMonths)
-  const costs = path === 'business' ? (openingCost ?? 0) : 0
-  const gap = shortfall(monthlyCost, 0)
-  const needed = fundingNeeded(costs, gap, months)
+  const { savings, monthsUntil } = plan
+  const funding = getDreamFunding(plan)
+  if (!funding || savings === undefined) return
+  const { months, costs, gap, needed } = funding
 
   return {
     needed,
@@ -36,7 +32,7 @@ function Result({ label, value }: { label: string; value: string | undefined }) 
       <dt>{label}</dt>
       <dd>
         <span className="dream-result-value">{value ?? '—'}</span>
-        <span className="dream-source">Your figures</span>
+        <span className="figure-source">Your figures</span>
       </dd>
     </div>
   )

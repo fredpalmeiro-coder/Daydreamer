@@ -2,7 +2,7 @@ import type { FormEvent, Ref } from 'react'
 import { Arrow } from '../icons'
 import { companions, concerns, paths, timings } from '../../lib/dream-options'
 import type { PlanState } from '../../lib/plan-state'
-import { FigureField } from './FigureField'
+import { FigureField } from '../FigureField'
 
 const questions = {
   path: 'What would you do with your days?',
@@ -116,9 +116,9 @@ export function DreamQuestion({
           </div>
           {plan.location === 'elsewhere' && (
             <div className="dream-fields">
-              <div className="dream-field">
+              <div className="figure-field">
                 <label htmlFor="dream-place">Place name</label>
-                <div className="dream-input">
+                <div className="figure-input">
                   <input id="dream-place" value={plan.placeName ?? ''} required
                     onChange={event => onChange({ placeName: event.currentTarget.value })} />
                 </div>

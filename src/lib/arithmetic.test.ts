@@ -5,6 +5,7 @@ import {
   monthlyAmountForDate,
   monthsFunded,
   monthsToFund,
+  projectBalances,
   shareFunded,
   shortfall,
 } from './arithmetic'
@@ -132,5 +133,34 @@ describe('funding month', () => {
     const inputs = { savings: 0, monthlyContribution: 1, ...noGrowth }
     expect(fundingMonth({ ...inputs, target: 600 })).toBe(600)
     expect(fundingMonth({ ...inputs, target: 601 })).toBeNull()
+  })
+})
+
+describe('balance projection', () => {
+  test.each([
+    ['G', 0, 0, 19],
+    ['J', 0.06, 0.01, 18],
+    ['K', 0.06, 0.03, 19],
+  ])('shows the same first funded month as case %s', (_case, annualReturn, annualInflation, expected) => {
+    const inputs = { savings: 10_000, monthlyContribution: 1_000, target: 29_000, annualReturn, annualInflation }
+    const points = projectBalances(inputs, 24)
+
+    expect(points).toHaveLength(25)
+    expect(points[0]).toEqual({ month: 0, balance: 10_000, target: 29_000 })
+    expect(points.find(({ balance, target }) => Math.round(balance * 100) >= Math.round(target * 100))?.month).toBe(expected)
+    expect(fundingMonth(inputs)).toBe(expected)
+  })
+
+  test('applies growth and inflation before adding the contribution', () => {
+    const [start, next] = projectBalances({
+      savings: 1_000,
+      monthlyContribution: 100,
+      annualReturn: 1.01 ** 12 - 1,
+      annualInflation: 1.02 ** 12 - 1,
+      target: 2_000,
+    }, 1)
+
+    expect(start).toEqual({ month: 0, balance: 1_000, target: 2_000 })
+    expect(next).toEqual({ month: 1, balance: 1_110, target: 2_040 })
   })
 })
