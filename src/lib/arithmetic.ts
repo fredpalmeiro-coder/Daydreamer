@@ -35,10 +35,12 @@ export function shareFunded(savings: number, needed: number): number {
 }
 
 export function monthsFunded(savings: number, oneOffCosts: number, monthlyShortfall: number, months: number): number {
+  const remainingCents = toCents(savings) - toCents(oneOffCosts)
+  if (remainingCents < 0) return 0
+
   const shortfallCents = toCents(monthlyShortfall)
   if (shortfallCents === 0) return months
 
-  const remainingCents = toCents(savings) - toCents(oneOffCosts)
   return Math.max(0, Math.floor(remainingCents / shortfallCents))
 }
 

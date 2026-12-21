@@ -61,6 +61,13 @@ describe('funding summary', () => {
     expect(fundingSummary({ savings: 0, monthlyCost: 3_000, monthlyIncome: 4_000 }))
       .toEqual({ needed: 0, share: 100, months: 9 })
   })
+
+  test.each([
+    [1_000, 0],
+    [5_000, 9],
+  ])('with no monthly shortfall, savings of %i fund %i months after one-off costs', (savings, months) => {
+    expect(fundingSummary({ savings, oneOffCosts: 2_000, monthlyCost: 3_000, monthlyIncome: 4_000 }).months).toBe(months)
+  })
 })
 
 test('business months include both edges of the permitted range', () => {
