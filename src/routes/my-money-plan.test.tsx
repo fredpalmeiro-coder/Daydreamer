@@ -121,6 +121,11 @@ test('uses the dream target and shares savings in both directions', async () => 
   expect(screen.getByText('You could meet the target in 50 months.')).toBeTruthy()
   expect(screen.getByText('March 2030')).toBeTruthy()
   expect(screen.getByRole('img', { name: 'Balance against target' })).toBeTruthy()
+  const table = screen.getByRole('table', { name: 'When you could go, by where the money sits' })
+  const single = within(table).getByRole('row', { name: /Single return \(yours\)/ })
+  expect(within(single).getByRole('cell', { name: 'Not applicable — no mix entered' })).toBeTruthy()
+  expect(screen.queryByText(/Your mix, after a fall/)).toBeNull()
+  expect(screen.queryByRole('img', { description: /Final balance after a fall:/ })).toBeNull()
   expect(screen.getByRole('img', {
     name: 'Balance against target',
     description: /Starting values: balance \$30,000, target \$80,000\. Funding month 50: balance \$80,000, target \$80,000\. Final values at month 63: balance \$93,000, target \$80,000\./,

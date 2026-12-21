@@ -44,7 +44,7 @@ export function ScenarioResults({ projection, today, business, sampleFall }: {
                     )}
                     {row.sample && <span className="figure-source block">{sampleLabel}</span>}
                   </th>
-                  <td>{tableDate(today, row.normal)}</td><td>{tableDate(today, row.stressed)}</td>
+                  <td>{tableDate(today, row.normal)}</td><td>{row.hasMix ? tableDate(today, row.stressed) : 'Not applicable — no mix entered'}</td>
                 </tr>
               )
             })}

@@ -67,9 +67,10 @@ export function getMoneyScenarios(plan: PlanState, dream: DreamFunding) {
   const indexShare = normalizeMix(weights).index
   const fallPct = getFall(plan)
   const fall = fallPct === undefined ? undefined : fallPct / 100
+  const mixFall = plan.mix === undefined ? undefined : fall
   const inputs = { savings, monthlyContribution, annualReturn: 0, monthlyRate, annualInflation: annualInflationPct / 100, target: dream.needed }
   const month = fundingMonth(inputs)
-  const stressedMonth = fall === undefined ? undefined : fundingMonthAfterFall(inputs, month, indexShare, fall)
+  const stressedMonth = mixFall === undefined ? undefined : fundingMonthAfterFall(inputs, month, indexShare, mixFall)
   const savingsRate = rateFor(plan, mixes['All in savings'])
   const lastCrossing = Math.max(month ?? MAX_PROJECTION_MONTHS, stressedMonth ?? (stressedMonth === null ? MAX_PROJECTION_MONTHS : 0))
   const duration = Math.min(MAX_PROJECTION_MONTHS, Math.max(12, Math.ceil(lastCrossing * 1.25)))
@@ -81,17 +82,18 @@ export function getMoneyScenarios(plan: PlanState, dream: DreamFunding) {
   return {
     month, points, sample, fallPct,
     caution: month !== null && month < 60 && indexShare > 0,
-    afterFall: fall === undefined ? undefined : projectAfterFall(inputs, month, indexShare, fall, duration),
+    afterFall: mixFall === undefined ? undefined : projectAfterFall(inputs, month, indexShare, mixFall, duration),
     allSavings: savingsRate === undefined ? undefined : projectBalances({ ...inputs, monthlyRate: savingsRate }, duration),
     rows: [...presetKeys.map(name => ({ name, weights: mixes[name], selected: name === plan.mix })), {
       name: plan.mix === 'custom' ? 'Custom mix' : 'Single return',
       weights, selected: plan.mix === undefined || plan.mix === 'custom',
     }].filter(row => row.name !== 'Single return' && row.name !== 'Custom mix' || row.selected).map(row => {
+      const hasMix = row.name !== 'Single return'
       const rate = row.selected ? monthlyRate : rateFor(plan, row.weights)
       const normal = rate === undefined ? undefined : fundingMonth({ ...inputs, monthlyRate: rate })
       return {
-        ...row, normal,
-        stressed: fall === undefined || normal === undefined ? undefined :
+        ...row, normal, hasMix,
+        stressed: !hasMix || fall === undefined || normal === undefined ? undefined :
           fundingMonthAfterFall({ ...inputs, monthlyRate: rate }, normal, normalizeMix(row.weights).index, fall),
         sample: fundingUsesSample(plan) || (row.name !== 'No investment' && row.name !== 'Single return' &&
           (row.name !== 'Custom mix' || assetKeys.some(asset => row.weights[asset] > 0 && plan.returnEdits?.[asset] === undefined))),
