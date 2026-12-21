@@ -1,0 +1,52 @@
+.figure-field {
+  display: grid;
+  align-content: start;
+  gap: .3rem;
+}
+
+.figure-field label {
+  color: var(--color-ink);
+  font-size: .84rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.figure-input {
+  display: flex;
+  align-items: center;
+  gap: .28rem;
+  padding-inline: .65rem;
+  border: 1px solid var(--color-border);
+  border-radius: .45rem;
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
+
+.figure-input:focus-within {
+  border-color: var(--color-accent);
+  outline: 1px solid var(--color-accent);
+}
+
+.figure-input input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.8rem;
+  outline: none;
+  color: var(--color-ink);
+  font-size: 1rem;
+}
+
+.figure-source {
+  display: block;
+  color: var(--color-accent);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.figure-error {
+  color: var(--color-ink);
+  font-size: .87rem;
+  font-weight: 750;
+  line-height: 1.55;
+}

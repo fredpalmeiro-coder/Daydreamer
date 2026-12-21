@@ -14,4 +14,7 @@ export type PlanState = {
   savings?: number
   monthlySpending?: number
   monthsUntil?: number
+  monthlyContribution?: number
+  annualReturnPct?: number
+  annualInflationPct?: number
 }

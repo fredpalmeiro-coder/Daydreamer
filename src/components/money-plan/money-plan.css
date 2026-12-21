@@ -1,0 +1,172 @@
+.plan-frame {
+  flex: 1;
+  padding-block: clamp(2rem, 5vw, 4rem) 4rem;
+}
+
+.plan-header {
+  display: grid;
+  gap: .65rem;
+  margin-bottom: clamp(1.15rem, 2.7vw, 2rem);
+}
+
+.plan-header h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.65rem, 6vw, 4.4rem);
+  font-weight: 560;
+  letter-spacing: -.057em;
+  line-height: 1.05;
+}
+
+.plan-header em { color: var(--color-accent); }
+
+.plan-header .scenario-note {
+  max-width: 48rem;
+  margin: 0;
+}
+
+.plan-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1.55fr);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 2rem);
+}
+
+.plan-panel {
+  display: grid;
+  min-width: 0;
+  gap: 1.05rem;
+  padding: clamp(1rem, 2.6vw, 2rem);
+  border: 1px solid var(--color-border);
+  border-radius: 1.15rem;
+  background: var(--color-panel);
+}
+
+.plan-panel h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+  font-weight: 560;
+  letter-spacing: -.04em;
+  line-height: 1.15;
+}
+
+.plan-fields h2 + p { margin-top: .4rem; }
+
+.plan-muted {
+  color: var(--color-muted);
+  font-size: .87rem;
+  line-height: 1.55;
+}
+
+.plan-date {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .85rem;
+  padding: clamp(.9rem, 2vw, 1.3rem);
+  border-radius: .7rem;
+  background: var(--color-active);
+}
+
+.plan-date-icon {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: var(--color-brand);
+  color: var(--color-brand-ink);
+}
+
+.plan-date-icon svg { width: 1.55rem; }
+
+.plan-date-value {
+  margin-block: .25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+  font-weight: 560;
+  line-height: 1.25;
+}
+
+.plan-date .figure-source { margin-top: .3rem; }
+
+.plan-empty {
+  padding: 1.3rem;
+  border: 1px solid var(--color-border);
+  border-radius: .7rem;
+  background: var(--color-surface);
+}
+
+.plan-empty h3, .plan-chart h3 { font-weight: 800; }
+.plan-empty p { margin-top: .35rem; }
+.plan-empty .button-primary { margin-top: .9rem; }
+
+.plan-chart {
+  min-width: 0;
+  padding: clamp(.65rem, 1.7vw, 1.15rem);
+  border: 1px solid var(--color-border);
+  border-radius: .7rem;
+  background: var(--color-surface);
+}
+
+.plan-chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  padding-inline: .25rem;
+}
+
+.plan-legend, .plan-legend li {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.plan-legend {
+  flex-wrap: wrap;
+  gap: .45rem 1rem;
+  color: var(--color-muted);
+  font-size: .75rem;
+  font-weight: 750;
+}
+
+.plan-legend span {
+  display: block;
+  width: 1.2rem;
+  border-top: 2px solid var(--color-accent);
+}
+
+.plan-legend li + li span { border-top: 2px dashed var(--color-muted); }
+
+.plan-chart svg {
+  display: block;
+  width: 100%;
+  height: 270px;
+  margin-top: .35rem;
+}
+
+.plan-chart svg text {
+  fill: var(--color-muted);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.plan-grid-line { stroke: var(--color-border); }
+.plan-crossing { stroke: var(--color-accent); stroke-dasharray: 2 4; }
+
+.plan-balance, .plan-target {
+  fill: none;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plan-balance { stroke: var(--color-accent); }
+.plan-target { stroke: var(--color-muted); stroke-dasharray: 5 5; }
+.plan-crossing-dot { fill: var(--color-accent); stroke: var(--color-surface); stroke-width: 1.5; }
+
+@media (max-width: 680px) {
+  .plan-frame { padding-bottom: 2.5rem; }
+  .plan-layout { grid-template-columns: minmax(0, 1fr); }
+}
